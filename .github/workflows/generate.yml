@@ -1,6 +1,11 @@
 name: Generate GROZNY RP Project
 
 on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "GroznyRP/**"
   workflow_dispatch:
 
 permissions:
@@ -20,10 +25,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Generate project
-        run: bash create_project.sh
+        run: |
+          bash create_project.sh
 
       - name: Save project
         run: |
           git add GroznyRP
           git commit -m "Generate GROZNY RP project" || exit 0
-          git push
+          git push origin HEAD:main
