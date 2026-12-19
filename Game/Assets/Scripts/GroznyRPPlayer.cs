@@ -5,25 +5,15 @@ namespace GroznyRP
     [RequireComponent(typeof(CharacterController))]
     public class GroznyRPPlayer : MonoBehaviour
     {
-        [Header("Movement")]
-        public float walkSpeed = 2.5f;
-        public float runSpeed = 5f;
-        public float rotationSpeed = 10f;
-        public float gravity = -9.81f;
-        public float jumpHeight = 1.2f;
+        public float walkSpeed = 4f;
+        public float runSpeed = 7f;
+        public float jumpHeight = 1.5f;
+        public float gravity = -20f;
 
-        [Header("References")]
-        public Transform cameraTransform;
-
-        [HideInInspector]
-        public Vector2 moveInput;
-
-        [HideInInspector]
-        public bool isInVehicle;
+        public GroznyRPJoystick joystick;
 
         private CharacterController controller;
         private Vector3 velocity;
-        private bool isGrounded;
 
         private void Awake()
         {
@@ -32,64 +22,39 @@ namespace GroznyRP
 
         private void Update()
         {
-            if (isInVehicle) return;
+            float horizontal = joystick != null
+                ? joystick.InputDirection.x
+                : 0f;
 
-            isGrounded = controller.isGrounded;
+            float vertical = joystick != null
+                ? joystick.InputDirection.y
+                : 0f;
 
-            if (isGrounded && velocity.y < 0f)
+            Vector3 direction =
+                transform.right * horizontal +
+                transform.forward * vertical;
+
+            controller.Move(
+                direction * walkSpeed * Time.deltaTime
+            );
+
+            if (controller.isGrounded && velocity.y < 0)
                 velocity.y = -2f;
-
-            Vector3 forward = Vector3.forward;
-            Vector3 right = Vector3.right;
-
-            if (cameraTransform != null)
-            {
-                forward = cameraTransform.forward;
-                right = cameraTransform.right;
-
-                forward.y = 0f;
-                right.y = 0f;
-
-                forward.Normalize();
-                right.Normalize();
-            }
-
-            Vector3 move =
-                forward * moveInput.y +
-                right * moveInput.x;
-
-            if (move.sqrMagnitude > 0.001f)
-            {
-                move.Normalize();
-
-                Quaternion targetRotation =
-                    Quaternion.LookRotation(move);
-
-                transform.rotation = Quaternion.Slerp(
-                    transform.rotation,
-                    targetRotation,
-                    rotationSpeed * Time.deltaTime
-                );
-            }
-
-            float speed =
-                moveInput.magnitude > 0.8f
-                ? runSpeed
-                : walkSpeed;
-
-            controller.Move(move * speed * Time.deltaTime);
 
             velocity.y += gravity * Time.deltaTime;
 
-            controller.Move(velocity * Time.deltaTime);
+            controller.Move(
+                velocity * Time.deltaTime
+            );
         }
 
         public void Jump()
         {
-            if (isGrounded && !isInVehicle)
+            if (controller.isGrounded)
             {
-                velocity.y =
-                    Mathf.Sqrt(jumpHeight * -2f * gravity);
+                velocity.y = Mathf.Sqrt(
+                    jumpHeight * -2f * gravity
+                );
             }
         }
     }
