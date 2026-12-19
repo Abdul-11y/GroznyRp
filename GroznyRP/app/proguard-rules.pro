@@ -1,0 +1,2 @@
+-keep class ru.groznyrp.launcher.** { *; }
+-keepattributes *Annotation*

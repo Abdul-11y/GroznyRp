@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="grozny_black">#FF000000</color>
+    <color name="grozny_dark">#FF121212</color>
+    <color name="grozny_surface">#FF262626</color>
+    <color name="grozny_white">#FFFFFFFF</color>
+    <color name="grozny_gold">#FFD4AF37</color>
+    <color name="grozny_gold_dark">#FF8A6E1A</color>
+    <color name="ic_launcher_background">#FF000000</color>
+</resources>
