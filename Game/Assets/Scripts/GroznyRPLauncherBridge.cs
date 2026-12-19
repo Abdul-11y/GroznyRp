@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 namespace GroznyRP
 {
@@ -9,6 +10,7 @@ namespace GroznyRP
         private void Awake()
         {
             DontDestroyOnLoad(gameObject);
+
             Application.deepLinkActivated += OnDeepLink;
 
             if (!string.IsNullOrEmpty(Application.absoluteURL))
@@ -22,12 +24,26 @@ namespace GroznyRP
 
         private void OnDeepLink(string url)
         {
-            if (!url.StartsWith("groznyrp://play"))
+            if (!Uri.TryCreate(url, UriKind.Absolute, out Uri uri))
                 return;
 
-            var uri = new System.Uri(url);
-            LaunchToken = System.Web.HttpUtility.ParseQueryString(
-                uri.Query).Get("token");
+            if (uri.Scheme != "groznyrp" || uri.Host != "play")
+                return;
+
+            LaunchToken = null;
+
+            foreach (string item in uri.Query.TrimStart('?').Split('&'))
+            {
+                string[] pair = item.Split(new char[] { '=' }, 2);
+
+                if (pair.Length == 2 && pair[0] == "token")
+                {
+                    LaunchToken = Uri.UnescapeDataString(pair[1]);
+                    break;
+                }
+            }
+
+            Debug.Log("GROZNY RP launch link received.");
         }
     }
 }
