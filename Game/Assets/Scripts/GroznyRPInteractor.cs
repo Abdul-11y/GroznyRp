@@ -9,8 +9,8 @@ namespace GroznyRP
 
     public class GroznyRPInteractor : MonoBehaviour
     {
-        public float interactionDistance = 3f;
         public Camera playerCamera;
+        public float interactionDistance = 3f;
 
         public void Interact()
         {
@@ -25,19 +25,21 @@ namespace GroznyRP
                 playerCamera.transform.forward
             );
 
-            if (Physics.Raycast(ray, out RaycastHit hit,
+            if (!Physics.Raycast(
+                ray,
+                out RaycastHit hit,
                 interactionDistance))
-            {
-                MonoBehaviour[] components =
-                    hit.collider.GetComponentsInParent<MonoBehaviour>();
+                return;
 
-                foreach (MonoBehaviour component in components)
+            MonoBehaviour[] components =
+                hit.collider.GetComponentsInParent<MonoBehaviour>();
+
+            foreach (MonoBehaviour component in components)
+            {
+                if (component is IGroznyRPInteractable interactable)
                 {
-                    if (component is IGroznyRPInteractable interactable)
-                    {
-                        interactable.Interact(gameObject);
-                        return;
-                    }
+                    interactable.Interact(gameObject);
+                    return;
                 }
             }
         }
