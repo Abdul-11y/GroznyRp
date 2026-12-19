@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 
 public class GroznyRPSceneBuilder
 {
-    [MenuItem("GROZNY RP/Create Game Scene")]
+    [MenuItem("GROZNY RP/Create Main Scene")]
     public static void CreateScene()
     {
         Scene scene = EditorSceneManager.NewScene(
@@ -13,6 +13,16 @@ public class GroznyRPSceneBuilder
             NewSceneMode.Single
         );
 
+        // Освещение
+        Light sunlight = Object.FindObjectOfType<Light>();
+        if (sunlight != null)
+        {
+            sunlight.intensity = 1.2f;
+            sunlight.transform.rotation =
+                Quaternion.Euler(50f, -30f, 0f);
+        }
+
+        // Игрок
         GameObject player = new GameObject("GroznyRP_Player");
         player.transform.position = new Vector3(0, 2, 0);
 
@@ -24,20 +34,36 @@ public class GroznyRPSceneBuilder
 
         player.AddComponent<GroznyRP.GroznyRPPlayer>();
 
+        // Камера
         GameObject cameraObject = Camera.main.gameObject;
-        var cameraController =
+
+        GroznyRP.GroznyRPCamera cameraController =
             cameraObject.AddComponent<GroznyRP.GroznyRPCamera>();
 
         cameraController.target = player.transform;
 
-        GameObject manager = new GameObject("GroznyRP_Manager");
+        // Игровой менеджер
+        GameObject manager =
+            new GameObject("GROZNY_RP_MANAGER");
+
         manager.AddComponent<GroznyRP.GroznyRP>();
-        
+        manager.AddComponent<GroznyRP.GroznyRPMapLoader>();
+
+        // Земля
+        GameObject ground = GameObject.CreatePrimitive(
+            PrimitiveType.Plane
+        );
+
+        ground.name = "Temporary_Ground";
+        ground.transform.position = Vector3.zero;
+        ground.transform.localScale = new Vector3(20, 1, 20);
+
+        // Сохранение сцены
         EditorSceneManager.SaveScene(
             scene,
             "Assets/Scenes/GroznyRP_Main.unity"
         );
 
-        Debug.Log("GROZNY RP scene created!");
+        Debug.Log("GROZNY RP MAIN SCENE CREATED!");
     }
 }
