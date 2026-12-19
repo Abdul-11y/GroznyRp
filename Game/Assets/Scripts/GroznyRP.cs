@@ -11,16 +11,22 @@ namespace GroznyRP
             Application.targetFrameRate = targetFPS;
             QualitySettings.vSyncCount = 0;
 
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+
             if (FindObjectOfType<GroznyRPLauncherBridge>() == null)
             {
-                GameObject bridge = new GameObject("LauncherBridge");
+                GameObject bridge =
+                    new GameObject("GroznyRP_LauncherBridge");
+
                 bridge.AddComponent<GroznyRPLauncherBridge>();
             }
         }
 
         private void Start()
         {
-            GroznyRPPlayer player = FindObjectOfType<GroznyRPPlayer>();
+            GroznyRPPlayer player =
+                FindObjectOfType<GroznyRPPlayer>();
+
             GroznyRPCamera cameraController =
                 FindObjectOfType<GroznyRPCamera>();
 
