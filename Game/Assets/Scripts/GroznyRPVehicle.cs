@@ -10,9 +10,11 @@ namespace GroznyRP
         public WheelCollider rearLeft;
         public WheelCollider rearRight;
 
-        public float motorForce = 1500f;
-        public float brakeForce = 3000f;
+        public float motorForce = 1800f;
+        public float brakeForce = 3500f;
         public float maxSteerAngle = 30f;
+
+        public float maxSpeed = 160f;
 
         private Rigidbody rb;
 
@@ -24,10 +26,14 @@ namespace GroznyRP
         {
             rb = GetComponent<Rigidbody>();
             rb.mass = 1400f;
-            rb.centerOfMass = new Vector3(0f, -0.5f, 0f);
+            rb.centerOfMass =
+                new Vector3(0f, -0.5f, 0f);
         }
 
-        public void SetInput(float gas, float steer, bool brake)
+        public void SetInput(
+            float gas,
+            float steer,
+            bool brake)
         {
             gasInput = Mathf.Clamp(gas, -1f, 1f);
             steerInput = Mathf.Clamp(steer, -1f, 1f);
@@ -36,15 +42,27 @@ namespace GroznyRP
 
         private void FixedUpdate()
         {
-            if (frontLeft == null || frontRight == null ||
-                rearLeft == null || rearRight == null)
+            if (frontLeft == null ||
+                frontRight == null ||
+                rearLeft == null ||
+                rearRight == null)
                 return;
 
-            frontLeft.steerAngle = steerInput * maxSteerAngle;
-            frontRight.steerAngle = steerInput * maxSteerAngle;
+            float speed =
+                rb.velocity.magnitude * 3.6f;
 
-            rearLeft.motorTorque = gasInput * motorForce;
-            rearRight.motorTorque = gasInput * motorForce;
+            float power = speed < maxSpeed
+                ? gasInput * motorForce
+                : 0f;
+
+            frontLeft.steerAngle =
+                steerInput * maxSteerAngle;
+
+            frontRight.steerAngle =
+                steerInput * maxSteerAngle;
+
+            rearLeft.motorTorque = power;
+            rearRight.motorTorque = power;
 
             float brake = braking ? brakeForce : 0f;
 
